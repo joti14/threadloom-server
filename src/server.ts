@@ -1,9 +1,11 @@
 import { createApp } from "./app";
 import { connectDB } from "./config/db";
 import { env } from "./config/env";
+import { initAuth } from "./lib/auth";
 
 async function main() {
   await connectDB();
+  initAuth();
 
   const app = createApp();
   app.listen(env.PORT, () => {
