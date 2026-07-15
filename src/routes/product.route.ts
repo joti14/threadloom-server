@@ -9,6 +9,7 @@ import {
   updateProduct,
   deleteProduct,
 } from "../controllers/product.controller";
+import { listReviews, createReview } from "../controllers/review.controller";
 
 const router = Router();
 
@@ -18,5 +19,8 @@ router.get("/:id", asyncHandler(getProductById));
 router.post("/", requireAuth, asyncHandler(createProduct));
 router.put("/:id", requireAuth, asyncHandler(updateProduct));
 router.delete("/:id", requireAuth, asyncHandler(deleteProduct));
+
+router.get("/:id/reviews", asyncHandler(listReviews));
+router.post("/:id/reviews", requireAuth, asyncHandler(createReview));
 
 export default router;

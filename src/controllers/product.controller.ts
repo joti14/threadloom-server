@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { Product } from "../models/Product";
 import { AppError } from "../utils/AppError";
 import { slugify } from "../utils/slugify";
+import { findProductByIdOrSlug } from "../utils/findProductByIdOrSlug";
 import {
   createProductSchema,
   updateProductSchema,
@@ -63,7 +64,7 @@ export async function getMyProducts(req: Request, res: Response) {
 }
 
 export async function getProductById(req: Request, res: Response) {
-  const product = await Product.findById(req.params.id);
+  const product = await findProductByIdOrSlug(req.params.id);
   if (!product) throw new AppError("Product not found", 404);
 
   const related = await Product.find({
