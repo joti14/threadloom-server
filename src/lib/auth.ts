@@ -4,6 +4,9 @@ import { env } from "../config/env";
 import { getMongoDb } from "../config/db";
 
 function buildAuth() {
+  const googleEnabled =
+    !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET;
+
   return betterAuth({
     database: mongodbAdapter(getMongoDb()),
     secret: env.BETTER_AUTH_SECRET,
@@ -12,6 +15,14 @@ function buildAuth() {
     emailAndPassword: {
       enabled: true,
     },
+    socialProviders: googleEnabled
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID as string,
+            clientSecret: env.GOOGLE_CLIENT_SECRET as string,
+          },
+        }
+      : undefined,
   });
 }
 
