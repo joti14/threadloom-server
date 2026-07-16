@@ -15,6 +15,14 @@ function buildAuth() {
     emailAndPassword: {
       enabled: true,
     },
+    advanced: {
+      cookiePrefix: "threadloom",
+      defaultCookieAttributes: {
+        sameSite: "none",
+        secure: true,
+        httpOnly: true,
+      },
+    },
     socialProviders: googleEnabled
       ? {
           google: {
