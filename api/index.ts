@@ -14,7 +14,7 @@ async function initApp(): Promise<Express> {
 
   initPromise = (async () => {
     await connectDB();
-    initAuth();
+    await initAuth();
     appInstance = createApp();
     return appInstance;
   })();
