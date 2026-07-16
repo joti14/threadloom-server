@@ -296,7 +296,7 @@ const PRODUCTS = [
 ] as const;
 
 async function ensureAdminUser(): Promise<string> {
-  const auth = initAuth();
+  const auth = await initAuth();
 
   try {
     const result = await auth.api.signUpEmail({

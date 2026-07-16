@@ -1,11 +1,17 @@
-import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { env } from "../config/env";
 import { getMongoDb } from "../config/db";
 
-function buildAuth() {
-  const googleEnabled =
-    !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET;
+// Use 'any' type for auth instance to avoid complex dynamic type extraction for now
+type AuthInstance = any;
+
+let authInstance: AuthInstance | null = null;
+
+async function buildAuth() {
+  const googleEnabled = !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET;
+
+  // Dynamically import better-auth ESM modules
+  const { betterAuth } = await import("better-auth");
+  const { mongodbAdapter } = await import("better-auth/adapters/mongodb");
 
   return betterAuth({
     database: mongodbAdapter(getMongoDb()),
@@ -34,17 +40,14 @@ function buildAuth() {
   });
 }
 
-type AuthInstance = ReturnType<typeof buildAuth>;
-
-let authInstance: AuthInstance | null = null;
-
 /**
- * Must be called once, after connectDB() has resolved — the MongoDB adapter
- * needs a live native `Db` handle, which doesn't exist until the connection
- * is open.
+ * Must be called once, after connectDB() has resolved.
+ * Now asynchronous to support dynamic imports.
  */
-export function initAuth(): AuthInstance {
-  authInstance = buildAuth();
+export async function initAuth(): Promise<AuthInstance> {
+  if (!authInstance) {
+    authInstance = await buildAuth();
+  }
   return authInstance;
 }
 
