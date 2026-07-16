@@ -8,6 +8,10 @@ import { notFound, errorHandler } from "./middleware/errorHandler";
 
 export function createApp() {
   const app = express();
+  
+  // Trust the Vercel edge/proxy so req.hostname and req.protocol are correct
+  // This is required for better-auth to match the frontend baseURL correctly.
+  app.set("trust proxy", 1);
 
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
@@ -25,6 +29,11 @@ export function createApp() {
   app.use(morgan(env.NODE_ENV === "development" ? "dev" : "combined"));
 
   app.use("/api", routes);
+
+  // Simple health check route for the root path
+  app.get("/", (req, res) => {
+    res.json({ status: "ok", message: "Threadloom Backend is running!" });
+  });
 
   app.use(notFound);
   app.use(errorHandler);

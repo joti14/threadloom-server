@@ -17,7 +17,8 @@ async function buildAuth() {
     database: mongodbAdapter(getMongoDb()),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    trustedOrigins: [env.CLIENT_ORIGIN],
+    // Trust the frontend origin so it can initiate auth and receive callbacks.
+    trustedOrigins: [env.CLIENT_ORIGIN, env.BETTER_AUTH_URL],
     emailAndPassword: {
       enabled: true,
     },
@@ -27,6 +28,7 @@ async function buildAuth() {
         sameSite: "none",
         secure: true,
         httpOnly: true,
+        path: "/", // Send cookies on ALL paths, including /api/auth/callback/*
       },
     },
     socialProviders: googleEnabled
